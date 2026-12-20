@@ -5,7 +5,7 @@ export const faqEntries: readonly FaqEntry[] = [
     id: 'backend',
     question: 'Do you do back-end work too?',
     answer:
-      "Yes. Front end is where I spend most of my time, but I've shipped full-stack products: CampusFind runs on Express and MySQL, the AI Resume Analyzer on FastAPI, and Karakoram Trails on Cloudflare D1 with server-side booking rules. If your team already has a back end, I'll work alongside whoever owns it and consume their endpoints cleanly.",
+      "Yes. My main focus is React and TypeScript. I also build APIs and connect interfaces to existing services. If you have a back-end team, I can work directly with them.",
   },
   {
     id: 'timezone',
@@ -29,6 +29,6 @@ export const faqEntries: readonly FaqEntry[] = [
     id: 'student',
     question: "You're still a student — is that a problem?",
     answer:
-      "It hasn't been one yet. VistechBot is a full SaaS platform front end running on a live domain for a paying client, delivered on someone else's deadline. Judge the work rather than the year I'm in — and start me on something small if you'd rather see it first.",
+      "I study software engineering at GCUF and plan delivery dates around my coursework. You can explore Opframe to see how I build interactive learning tools.",
   },
 ];

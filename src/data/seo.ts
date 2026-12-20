@@ -35,7 +35,7 @@ export const seo = {
   /* 141 characters. Google truncates around 155–160 on desktop, so the
      sentence that matters comes first and the project names last. */
   description:
-    'Front-end developer in Faisalabad, Pakistan. React, TypeScript and Tailwind. Interfaces that ship — VistechBot, Velora, LinkAura and more.',
+    'Front-end developer in Faisalabad, Pakistan. React, TypeScript and Tailwind. Explore Opframe, GCUF Student Portal, StackEron and SKYROW.',
   shortTitle: 'Hammad Minhas — Front-End Developer',
   shortDescription: 'React, TypeScript, Tailwind. Interfaces that ship.',
   siteName: 'Hammad Minhas',

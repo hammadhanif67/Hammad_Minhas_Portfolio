@@ -16,12 +16,21 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.evaluate("Array.from(document.querySelectorAll('h1 span')).every(e=>e.getBoundingClientRect().right<=innerWidth && e.getBoundingClientRect().left>=0)")
         page.click('nav a[href="#projects"]')
-        assert page.locator('article').count()==8
-        page.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')")
-        page.wait_for_function("Array.from(document.images).every(i=>i.naturalWidth>0)")
-        page.click('#projects button')
-        assert page.locator('.list article .links a').count()>=8
-        page.click('#projects button')
+        assert page.locator('.index button').count()==4
+        assert page.locator('.playback').count()==0
+        for name in ('Opframe','GCUF Student Portal','StackEron','SKYROW'):
+            page.locator('.index button').filter(has_text=name).click()
+            assert page.inner_text('.description h3')==name
+            page.wait_for_function("document.querySelector('.frame img').naturalWidth>0")
+        page.click('.paging button:last-child')
+        assert page.inner_text('.description h3')=='Opframe'
+        page.click('.preview')
+        assert page.is_visible('dialog')
+        page.keyboard.press('Escape')
+        assert not page.is_visible('dialog')
+        page.locator('.preview').press('ArrowRight')
+        assert page.inner_text('.description h3')=='GCUF Student Portal'
+        page.locator('.preview').press('ArrowLeft')
         page.click('nav a[href="#about"]')
         assert page.url.endswith('#about')
         for step in page.locator('.steps button').all():
@@ -41,3 +50,29 @@ with sync_playwright() as p:
             page.screenshot(path=f'/tmp/all{width}.png',full_page=True)
     assert not errors, errors
     print("Portfolio checks passed")
+    page.set_viewport_size({'width':960,'height':640})
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_selector('.playback')
+    def capture():
+        page.wait_for_timeout(450)
+        return page.locator('.hero .fibers').screenshot()
+    assert capture()!=capture()
+    page.click('.playback')
+    assert page.locator('.playback').get_attribute('aria-label')=='Play animation'
+    assert capture()==capture()
+    page.click('.playback')
+    assert capture()!=capture()
+    page.add_init_script('HTMLCanvasElement.prototype.getContext=()=>null')
+    page.reload()
+    page.wait_for_selector('.hero .backup')
+    print('Motion, pause, resume and fallback passed')
+    mobile = browser.new_page(viewport={'width':375,'height':812},has_touch=True,reduced_motion='reduce')
+    mobile.goto(os.getenv('PORTFOLIO_URL','http://127.0.0.1:8766'))
+    mobile.click('nav a[href="#projects"]')
+    rect=mobile.locator('.preview').bounding_box()
+    client=mobile.context.new_cdp_session(mobile)
+    for event,x in [('touchStart',275),('touchMove',215),('touchMove',120),('touchEnd',0)]:
+        client.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':[{'x':x,'y':rect['y']+80}] if x else []})
+    mobile.wait_for_selector('[data-project="gcuf-student-portal"]')
+    assert not mobile.is_visible('dialog')
+    print('Swipe passed')

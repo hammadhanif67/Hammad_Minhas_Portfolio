@@ -1,3 +1,4 @@
+import Fibers from './Fibers';
 import { useEffect, useRef, useState } from 'react';
 import Magnet from './Magnet';
 import { IconSprite } from './components/common/IconSprite';
@@ -16,12 +17,13 @@ import { faqEntries } from './data/faq';
 import { useReducedMotion } from './hooks/useMediaQuery';
 import './studio.css';
 
-function Hero() {
+function Hero({ paused, toggle }: { paused: boolean; toggle: () => void }) {
   const reduce = useReducedMotion();
   const halo = useRef<HTMLDivElement>(null);
   return (
     <header
-      className="hero" aria-label="Introduction"
+      className="hero"
+      aria-label="Introduction"
       id="home"
       onPointerMove={(e) => {
         if (!reduce && e.pointerType === 'mouse' && halo.current) {
@@ -39,6 +41,7 @@ function Hero() {
         if (halo.current) halo.current.style.opacity = '0';
       }}
     >
+      <Fibers paused={paused} />
       <div className="topbar">
         <a className="logo" href="#home">
           HM<sup>®</sup>
@@ -57,17 +60,20 @@ function Hero() {
       <h1 aria-label="Hammad Minhas">
         <span>Hammad</span> <span>Minhas</span>
       </h1>
-      <div className="strand" />
-      <svg
-        className="spark"
-        aria-hidden="true"
-        viewBox="0 0 1585 992"
-        preserveAspectRatio="none"
-      >
-        <path d="M0 466 Q170 300 287 328 C510 380 736 605 912 503 S1230 398 1350 25" />
-        <path d="M0 688 Q360 318 746 537 T1295 284" />
-        <path d="M460 992 Q703 527 905 620 T1370 0" />
-      </svg>
+      {!reduce && (
+        <button
+          className="playback"
+          onClick={toggle}
+          aria-label={paused ? 'Play animation' : 'Pause animation'}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d={paused ? 'M3 2L14 8L3 14Z' : 'M3 2h3v12H3zM10 2h3v12h-3z'}
+            />
+          </svg>
+        </button>
+      )}
       <div className="halo" ref={halo} />
       <div className="identity">
         <p>
@@ -85,71 +91,132 @@ function Hero() {
   );
 }
 
-const work = [3, 2, 1, 0, 4, 6, 5, 7].map((i) => projects[i]);
 function Work() {
-  const [list, setList] = useState(false);
+  const [index, select] = useState(0);
+  const modal = useRef<HTMLDialogElement>(null);
+  const origin = useRef<number | null>(null);
+  const p = projects[index];
+  const change = (dir: number) =>
+    select((i) => (i + dir + projects.length) % projects.length);
+  const amount = (n: number) => String(n).padStart(2, '0');
   return (
-    <section id="projects">
+    <section
+      id="projects"
+      aria-label="Selected work"
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          change(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      }}
+    >
       <div className="heading">
-        <h2>
-          Selected work<sup>08</sup>
-        </h2>
-        <button onClick={() => setList(!list)} className="ghost">
-          {list ? 'Gallery' : 'List'} <Icon name={list ? 'layers' : 'menu'} />
-        </button>
+        <h2>Selected work</h2>
+        <div className="paging">
+          <span>
+            {amount(index + 1)} / {amount(projects.length)}
+          </span>
+          <button aria-label="Previous project" onClick={() => change(-1)}>
+            <Icon name="left" />
+          </button>
+          <button aria-label="Next project" onClick={() => change(1)}>
+            <Icon name="right" />
+          </button>
+        </div>
       </div>
-      <div className={list ? 'list' : 'gallery'}>
-        {work.map((p, i) => (
-          <article key={p.id} id={p.id}>
-            <a className="screen" href={p.links[0]?.href ?? p.image.src}>
-              <img {...p.image} loading="lazy" />
-              <span>
-                <Icon name="arrow-ur" />
+      <div className="exhibit" data-project={p.id}>
+        <div className="index" aria-label="Choose a project" role="group">
+          {projects.map((item, i) => (
+            <button
+              key={item.id}
+              aria-pressed={index === i}
+              onClick={() => select(i)}
+            >
+              <span>{amount(i + 1)}</span>
+              <img
+                src={item.image.src}
+                alt=""
+                width="1440"
+                height="850"
+                loading="lazy"
+              />
+              <strong>{item.title}</strong>
+              <Icon name="right" />
+            </button>
+          ))}
+        </div>
+        <div className="feature">
+          <button
+            className="preview"
+            aria-label={'Enlarge ' + new URL(p.links[0].href).hostname}
+            onClick={() => modal.current?.showModal()}
+            onTouchStart={(e) => (origin.current = e.touches[0].clientX)}
+            onTouchCancel={() => (origin.current = null)}
+            onTouchEnd={(e) => {
+              const dx =
+                e.changedTouches[0].clientX -
+                (origin.current ?? e.changedTouches[0].clientX);
+              origin.current = null;
+              if (Math.abs(dx) > 45) change(dx < 0 ? 1 : -1);
+            }}
+          >
+            <span className="frame">
+              <span className="address">
+                <i />
+                {new URL(p.links[0].href).hostname}
+                <Icon name="external" />
               </span>
-            </a>
-            <div className="info">
-              <small>
-                0{i + 1}　/　{p.meta}
-              </small>
+              <img key={p.id} {...p.image} loading="lazy" draggable={false} />
+            </span>
+          </button>
+          <div className="description" aria-live="polite">
+            <div key={p.id}>
+              <small>{p.meta}</small>
               <h3>{p.title}</h3>
               <p>{p.tagline}</p>
-              <div className="chips">
-                {p.stack.map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
             </div>
-            <div className="links">
-              {p.links.length ? (
-                p.links.map((l) => (
-                  <a key={l.href} href={l.href}>
-                    {l.label} <Icon name="arrow-ur" />
-                  </a>
-                ))
-              ) : (
-                <a href={p.image.src}>
-                  View screenshot <Icon name="arrow-ur" />
-                </a>
-              )}
-            </div>
-          </article>
-        ))}
+            <a
+              href={p.links[0].href}
+              className="btn"
+              aria-label={'Visit site for ' + p.title}
+            >
+              Visit site <Icon name="arrow-ur" />
+            </a>
+          </div>
+        </div>
       </div>
+      <dialog
+        ref={modal}
+        aria-label={p.title + ' preview'}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) modal.current?.close();
+        }}
+      >
+        <div>
+          <strong>{p.title}</strong>
+          <button
+            aria-label="Close preview"
+            onClick={() => modal.current?.close()}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+        <img {...p.image} loading="lazy" />
+      </dialog>
     </section>
   );
 }
-function Profile() {
+function Profile({ paused }: { paused: boolean }) {
   return (
     <>
       <section id="about" className="two">
-        <img
+        <div
           className="monogram"
-          src="/hm.webp"
-          width="960"
-          height="960"
-          alt=""
-          loading="lazy"
-        />
+          style={{ animationPlayState: paused ? 'paused' : 'running' }}
+          aria-hidden="true"
+        >
+          HM
+        </div>
         <div>
           <small>About me</small>
           <h2>
@@ -162,9 +229,9 @@ function Profile() {
             engineering at Government College University Faisalabad (2024–2028).
           </p>
           <p>
-            I like following a feature from the first sketch to the last
-            interaction. On CampusFind, that meant thinking through how someone
-            reports a lost item, proves it’s theirs and gets it back.
+            I built Opframe to make assembly language easier to follow. As you
+            step through an instruction, you can watch the registers, memory and
+            stack change together.
           </p>
           <div className="links">
             <a href={profile.linkedin}>
@@ -189,7 +256,7 @@ function Profile() {
     </>
   );
 }
-function Process() {
+function Process({ paused }: { paused: boolean }) {
   const [step, select] = useState(0);
   return (
     <section id="process" className="two">
@@ -211,6 +278,7 @@ function Process() {
         </div>
       </div>
       <div id="stage" aria-live="polite">
+        <Fibers paused={paused} variant={step + 1} />
         <div key={step}>
           <Icon name={processSteps[step].icon} />
           <h3>{processSteps[step].title}</h3>
@@ -220,7 +288,7 @@ function Process() {
     </section>
   );
 }
-function Contact() {
+function Contact({ paused }: { paused: boolean }) {
   const reduce = useReducedMotion();
   return (
     <>
@@ -236,6 +304,7 @@ function Contact() {
         </div>
       </section>
       <section id="contact">
+        <Fibers paused={paused} variant={5} />
         <small>Contact</small>
         <h2>Let’s talk</h2>
         <div className="actions">
@@ -264,6 +333,7 @@ function Contact() {
   );
 }
 export default function App() {
+  const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce || !('IntersectionObserver' in window)) return;
@@ -292,12 +362,12 @@ export default function App() {
       <a className="skip" href="#projects">
         Skip to work
       </a>
-      <Hero />
+      <Hero paused={paused} toggle={() => setPaused(!paused)} />
       <main>
         <Work />
-        <Profile />
-        <Process />
-        <Contact />
+        <Profile paused={paused} />
+        <Process paused={paused} />
+        <Contact paused={paused} />
       </main>
     </>
   );

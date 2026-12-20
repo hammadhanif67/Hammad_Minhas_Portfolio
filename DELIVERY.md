@@ -1,9 +1,7 @@
-# Portfolio refresh
-Use Node 24, npm ci and npm run dev. For a release run npm run build and serve dist at the domain root after review. The existing Vite plugin generates metadata and discovery files. No additional secrets or APIs are needed.
+# Signal portfolio
 
-App.tsx composes the typed portfolio data and navigation. main.tsx now loads the new design through App and studio.css. Midnight blue artwork and a local Inter Heavy font are served from public. The hero combines live text, a masked foreground, SVG light trails and an optional cursor halo. Magnet.tsx comes from DavidHDev/react-bits (src/ts-default/Animations/Magnet), with the upstream notice in public/react-bits-license.txt. The existing React and React DOM lockfile is retained. index.html removes unused remote fonts. The previous design appears as an archive in projects.ts. Velora has only an image.
+Use Node 24, npm ci, npm run dev. npm run build emits dist for Vercel. Vite generates metadata from the same four entries in src/data/projects.ts as the gallery. The public landing pages were opened in Chromium at 1440 × 850 for the WebP previews. The university portal and hosting project are presented as demos.
 
-## Verification
-npm run typecheck and npm run build passed. Vite warned about extensionless imports under a future native configuration loader. npm audit --omit=dev reported zero known production dependency vulnerabilities. No configured lint or unit suite. Production JavaScript is about 69.3 KB gzip.
+Fibers.tsx and fibers.vert render procedural WebGL2 ribbons with instanced geometry, glow and particle passes. Offscreen canvases stop rendering. Reduced motion renders a still frame. Browsers without WebGL2 use SVG paths. The Open Graph JPEG is a still of the site for link previews. React Bits Magnet and Inter notices are in public.
 
-Serve dist on 127.0.0.1 port 8766. With Python Playwright and Chromium installed, run python tests/portfolio.py. CHROME_BIN optionally chooses an executable. Chromium checks cover 320, 375, 768 and 1440 px, all eight project images, list mode, navigation, all process steps, FAQ, email and WhatsApp destinations. Set AXE_JS to the path of axe.min.js to scan each viewport. Physical devices and third-party sites were not verified.
+Serve dist at 127.0.0.1 port 8766 and run python tests/portfolio.py with Python Playwright and Chromium. Set CHROME_BIN to a custom executable, AXE_JS to axe.min.js and CAPTURE to save full page test screenshots under /tmp. The suite covers 320, 375, 768 and 1440 CSS pixels, project selection, keyboard navigation, modal dismissal, process, FAQ, contact destinations, animation controls and fallback. Browser emulation cannot verify frame rates on physical devices. No configured lint or unit suite.
