@@ -158,19 +158,19 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'portfolio',
-    title: 'Portfolio',
+    title: 'Portfolio archive',
     meta: 'Personal build · WebGL',
     // The only copy edit in the whole port. This card describes the
     // site you are looking at, and the site is React now, so the
     // stack line and the words "no framework" had to follow it.
     // Original: stack ended in "Vanilla JS"; the tagline read
     // "…hand-written CSS system with no framework anywhere in it."
-    tagline: "The site you're on. A Three.js particle field over hand-written CSS.",
+    tagline: "An earlier version of this portfolio. A Three.js particle field over hand-written CSS.",
     stack: ['React', 'Three.js', 'WebGL / GLSL', 'CSS 3D'],
     badge: { label: 'This site', tone: 'paid' },
     image: {
       src: '/projects/portfolio.webp',
-      alt: 'This portfolio — hero headline over the animated tubes field',
+      alt: 'Previous portfolio — hero headline over the animated tubes field',
       width: 1600,
       height: 850,
     },

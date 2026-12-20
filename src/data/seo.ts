@@ -28,7 +28,7 @@
  * is worse than none: it tells Google the real page lives at an
  * address that does not serve it.
  */
-export const DEFAULT_SITE_URL = 'https://hammadminhas.vercel.app';
+export const DEFAULT_SITE_URL = 'https://hammad-minhas-portfolio.vercel.app';
 
 export const seo = {
   title: 'Hammad Minhas — Front-End Developer | React & TypeScript',
