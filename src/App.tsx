@@ -1,3 +1,4 @@
+import Glass from './Glass';
 import { useEffect, useRef, useState } from 'react';
 import Magnet from './Magnet';
 
@@ -18,7 +19,7 @@ import { facts } from './data/about';
 import { useReducedMotion } from './hooks/useMediaQuery';
 import './studio.css';
 
-const links = ['Projects', 'About', 'Skills', 'Process', 'FAQ'];
+const links = ['Projects', 'About', 'Skills', 'Process', 'FAQ', 'Contact'];
 function Header() {
   const [open, toggle] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
@@ -51,7 +52,8 @@ function Header() {
           aria-expanded={open}
           onClick={() => toggle(!open)}
         >
-          {open ? 'Close ×' : 'Menu +'}
+          {open ? 'Close ×' : 'Menu'}
+          <span className="bars" />
         </button>
         <nav id="nav" className={open ? 'open' : ''}>
           {links.map((l) => (
@@ -64,9 +66,6 @@ function Header() {
             </a>
           ))}
         </nav>
-        <a className="pill" href="#contact" onClick={() => toggle(false)}>
-          Let’s talk <Icon name="arrow-ur" />
-        </a>
       </div>
     </header>
   );
@@ -83,48 +82,63 @@ function Socials() {
     </div>
   );
 }
-function Showcase() {
-  const order = [6, 3, 1, 2, 4, 0, 5, 7];
-  const [index, setIndex] = useState(0);
-  const start = useRef(0);
-  const move = (delta: number) =>
-    setIndex((i) => (i + delta + order.length) % order.length);
-  const project = projects[order[index]];
+function Selected() {
+  const row = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState(0);
+  function step(dir: number) {
+    const el = row.current!;
+    const end = el.scrollWidth - el.clientWidth;
+    const next =
+      el.scrollLeft +
+      dir *
+        (el.children[1].getBoundingClientRect().left -
+          el.children[0].getBoundingClientRect().left);
+    el.scrollTo({
+      left:
+        dir > 0 && el.scrollLeft >= end - 2
+          ? 0
+          : dir < 0 && el.scrollLeft < 2
+            ? end
+            : next,
+    });
+  }
   return (
-    <aside
-      aria-label="Featured projects"
-      className="showcase"
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') move(1);
-        if (e.key === 'ArrowLeft') move(-1);
-      }}
-    >
-      <div
-        className="deck"
-        onTouchStart={(e) => (start.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - start.current;
-          if (Math.abs(dx) > 45) move(dx < 0 ? 1 : -1);
-        }}
-      >
-        <div className="sheet" key={index}>
-          <img {...project.image} draggable={false} />
-          <div className="caption" aria-live="polite">
-            <strong>{project.title}</strong>
-            <a href={project.links[0]?.href ?? project.image.src}>
-              {project.links[0]?.label ?? 'Preview'} <Icon name="arrow-ur" />
-            </a>
-          </div>
+    <aside className="selected" aria-label="Selected work">
+      <div>
+        <strong>Selected work</strong>
+        <div aria-live="polite">0{first + 1} / 08</div>
+        <div className="switches">
+          {[-1, 1].map((d) => (
+            <button
+              key={d}
+              aria-label={d > 0 ? 'Next project' : 'Previous project'}
+              onClick={() => step(d)}
+            >
+              <Icon name={d > 0 ? 'right' : 'left'} />
+            </button>
+          ))}
         </div>
       </div>
-      <div className="controls">
-        <button aria-label="Previous project" onClick={() => move(-1)}>
-          <Icon name="left" />
-        </button>
-        <small>0{index + 1} / 08</small>
-        <button aria-label="Next project" onClick={() => move(1)}>
-          <Icon name="right" />
-        </button>
+      <div
+        className="strip"
+        ref={row}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setFirst(
+            Math.round(
+              el.scrollLeft /
+                (el.children[1].getBoundingClientRect().left -
+                  el.children[0].getBoundingClientRect().left),
+            ),
+          );
+        }}
+      >
+        {projects.map((p) => (
+          <a key={p.id} href={'#' + p.id}>
+            <img {...p.image} alt="" />
+            {p.title}
+          </a>
+        ))}
       </div>
     </aside>
   );
@@ -143,7 +157,7 @@ function Work() {
       </div>
       <div className={list ? 'list' : 'grid'}>
         {projects.map((p) => (
-          <article key={p.id}>
+          <article id={p.id} key={p.id}>
             <a className="shot" href={p.links[0]?.href ?? p.image.src}>
               <img {...p.image} loading="lazy" />
             </a>
@@ -199,32 +213,24 @@ export default function App() {
       <main id="main" className="wrap">
         <div className="hero">
           <div className="intro">
-            <small>
-              <Icon name="pin" /> Faisalabad, Pakistan
-            </small>
             <h1>
               Front-end
               <br />
-              <em>Developer</em>
+              Developer.
             </h1>
             <p>
-              I’m Hammad Minhas. I build web apps in React and TypeScript, from
-              campus lost-and-found tools to AI voice dashboards.
+              I’m Hammad Minhas. I build interfaces with React and TypeScript.
             </p>
-            <div className="actions">
-              <Magnet disabled={reduce} padding={32} maxOffset={7}>
-                <a className="pill bright" href="#projects">
-                  View work ↓
-                </a>
-              </Magnet>
-              <a className="pill" href={profile.github}>
-                <Icon name="github" /> GitHub <Icon name="arrow-ur" />
+            <Magnet disabled={reduce} maxOffset={6}>
+              <a className="pill bright" href="#projects">
+                View projects <Icon name="arrow-ur" />
               </a>
-            </div>
+            </Magnet>
           </div>
-          <Showcase />
+          <Glass />
         </div>
 
+        <Selected />
         <Work />
         <section id="about" className="split">
           <h2>About me</h2>

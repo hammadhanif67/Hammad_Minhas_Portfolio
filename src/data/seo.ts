@@ -45,5 +45,5 @@ export const seo = {
   ogImageAlt: 'Hammad Minhas — Front-End Developer. React, TypeScript, Tailwind.',
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  themeColor: '#07080d',
+  themeColor: '#dce2eb',
 } as const;
