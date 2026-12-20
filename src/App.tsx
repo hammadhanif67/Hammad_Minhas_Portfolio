@@ -1,7 +1,5 @@
-import Glass from './Glass';
 import { useEffect, useRef, useState } from 'react';
 import Magnet from './Magnet';
-
 import { IconSprite } from './components/common/IconSprite';
 import { Icon } from './components/common/Icon';
 import {
@@ -15,165 +13,124 @@ import { projects } from './data/projects';
 import { skillGroups } from './data/skills';
 import { processSteps } from './data/process';
 import { faqEntries } from './data/faq';
-import { facts } from './data/about';
 import { useReducedMotion } from './hooks/useMediaQuery';
 import './studio.css';
 
-const links = ['Projects', 'About', 'Skills', 'Process', 'FAQ', 'Contact'];
-function Header() {
-  const [open, toggle] = useState(false);
-  const menu = useRef<HTMLButtonElement>(null);
+function Hero() {
+  const reduce = useReducedMotion();
+  const halo = useRef<HTMLDivElement>(null);
   return (
     <header
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          toggle(false);
-          menu.current?.focus();
+      className="hero" aria-label="Introduction"
+      id="home"
+      onPointerMove={(e) => {
+        if (!reduce && e.pointerType === 'mouse' && halo.current) {
+          const rect = e.currentTarget.getBoundingClientRect();
+          halo.current.style.transform =
+            'translate3d(' +
+            (e.clientX - rect.left) +
+            'px,' +
+            (e.clientY - rect.top) +
+            'px,0)';
+          halo.current.style.opacity = '1';
         }
       }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+      onPointerLeave={() => {
+        if (halo.current) halo.current.style.opacity = '0';
       }}
     >
-      <div className="wrap bar">
-        <a
-          className="logo"
-          aria-label="Hammad Minhas home"
-          href="#home"
-          onClick={() => toggle(false)}
-        >
-          <span className="mark" aria-hidden="true" />
-          Hammad Minhas
+      <div className="topbar">
+        <a className="logo" href="#home">
+          HM<sup>®</sup>
         </a>
-        <button
-          className="toggle"
-          ref={menu}
-          aria-controls="nav"
-          aria-expanded={open}
-          onClick={() => toggle(!open)}
-        >
-          {open ? 'Close ×' : 'Menu'}
-          <span className="bars" />
-        </button>
-        <nav id="nav" className={open ? 'open' : ''}>
-          {links.map((l) => (
-            <a
-              key={l}
-              href={'#' + l.toLowerCase()}
-              onClick={() => toggle(false)}
-            >
-              {l}
-            </a>
-          ))}
+        <nav>
+          <a href="#projects">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
         </nav>
+        <a className="github" href={profile.github} aria-label="GitHub">
+          <span>GitHub</span>
+          <Icon name="github" />
+          <Icon name="arrow-ur" />
+        </a>
+      </div>
+      <h1 aria-label="Hammad Minhas">
+        <span>Hammad</span> <span>Minhas</span>
+      </h1>
+      <div className="strand" />
+      <svg
+        className="spark"
+        aria-hidden="true"
+        viewBox="0 0 1585 992"
+        preserveAspectRatio="none"
+      >
+        <path d="M0 466 Q170 300 287 328 C510 380 736 605 912 503 S1230 398 1350 25" />
+        <path d="M0 688 Q360 318 746 537 T1295 284" />
+        <path d="M460 992 Q703 527 905 620 T1370 0" />
+      </svg>
+      <div className="halo" ref={halo} />
+      <div className="identity">
+        <p>
+          Front-end Developer
+          <br />
+          React / TypeScript
+        </p>
+        <Magnet disabled={reduce} maxOffset={7}>
+          <a className="btn" href="#projects">
+            Explore work ↓
+          </a>
+        </Magnet>
       </div>
     </header>
   );
 }
-function Socials() {
-  return (
-    <div className="social">
-      {socialLinks.map((l) => (
-        <a href={l.href} key={l.label}>
-          <Icon name={l.icon} />
-          {l.label}
-        </a>
-      ))}
-    </div>
-  );
-}
-function Selected() {
-  const row = useRef<HTMLDivElement>(null);
-  const [first, setFirst] = useState(0);
-  function step(dir: number) {
-    const el = row.current!;
-    const end = el.scrollWidth - el.clientWidth;
-    const next =
-      el.scrollLeft +
-      dir *
-        (el.children[1].getBoundingClientRect().left -
-          el.children[0].getBoundingClientRect().left);
-    el.scrollTo({
-      left:
-        dir > 0 && el.scrollLeft >= end - 2
-          ? 0
-          : dir < 0 && el.scrollLeft < 2
-            ? end
-            : next,
-    });
-  }
-  return (
-    <aside className="selected" aria-label="Selected work">
-      <div>
-        <strong>Selected work</strong>
-        <div aria-live="polite">0{first + 1} / 08</div>
-        <div className="switches">
-          {[-1, 1].map((d) => (
-            <button
-              key={d}
-              aria-label={d > 0 ? 'Next project' : 'Previous project'}
-              onClick={() => step(d)}
-            >
-              <Icon name={d > 0 ? 'right' : 'left'} />
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        className="strip"
-        ref={row}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          setFirst(
-            Math.round(
-              el.scrollLeft /
-                (el.children[1].getBoundingClientRect().left -
-                  el.children[0].getBoundingClientRect().left),
-            ),
-          );
-        }}
-      >
-        {projects.map((p) => (
-          <a key={p.id} href={'#' + p.id}>
-            <img {...p.image} alt="" />
-            {p.title}
-          </a>
-        ))}
-      </div>
-    </aside>
-  );
-}
+
+const work = [3, 2, 1, 0, 4, 6, 5, 7].map((i) => projects[i]);
 function Work() {
   const [list, setList] = useState(false);
   return (
     <section id="projects">
-      <div className="bar">
+      <div className="heading">
         <h2>
-          Project index<sup>0{projects.length}</sup>
+          Selected work<sup>08</sup>
         </h2>
-        <button className="pill" onClick={() => setList(!list)}>
-          {list ? 'Grid' : 'List'}
+        <button onClick={() => setList(!list)} className="ghost">
+          {list ? 'Gallery' : 'List'} <Icon name={list ? 'layers' : 'menu'} />
         </button>
       </div>
-      <div className={list ? 'list' : 'grid'}>
-        {projects.map((p) => (
-          <article id={p.id} key={p.id}>
-            <a className="shot" href={p.links[0]?.href ?? p.image.src}>
+      <div className={list ? 'list' : 'gallery'}>
+        {work.map((p, i) => (
+          <article key={p.id} id={p.id}>
+            <a className="screen" href={p.links[0]?.href ?? p.image.src}>
               <img {...p.image} loading="lazy" />
+              <span>
+                <Icon name="arrow-ur" />
+              </span>
             </a>
-            <div>
-              <small>{p.meta}</small>
+            <div className="info">
+              <small>
+                0{i + 1}　/　{p.meta}
+              </small>
               <h3>{p.title}</h3>
               <p>{p.tagline}</p>
-              <div className="stack">{p.stack.join('  /  ')}</div>
+              <div className="chips">
+                {p.stack.map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
+              </div>
             </div>
-            <div className="actions">
-              {!p.links.length && <a href={p.image.src}>View screenshot</a>}
-              {p.links.map((l) => (
-                <a key={l.href} href={l.href}>
-                  {l.label} <Icon name="arrow-ur" />
+            <div className="links">
+              {p.links.length ? (
+                p.links.map((l) => (
+                  <a key={l.href} href={l.href}>
+                    {l.label} <Icon name="arrow-ur" />
+                  </a>
+                ))
+              ) : (
+                <a href={p.image.src}>
+                  View screenshot <Icon name="arrow-ur" />
                 </a>
-              ))}
+              )}
             </div>
           </article>
         ))}
@@ -181,139 +138,167 @@ function Work() {
     </section>
   );
 }
+function Profile() {
+  return (
+    <>
+      <section id="about" className="two">
+        <img
+          className="monogram"
+          src="/hm.webp"
+          width="960"
+          height="960"
+          alt=""
+          loading="lazy"
+        />
+        <div>
+          <small>About me</small>
+          <h2>
+            Hammad
+            <br />
+            Minhas
+          </h2>
+          <p className="lead">
+            I’m a front-end developer in Faisalabad, Pakistan, studying software
+            engineering at Government College University Faisalabad (2024–2028).
+          </p>
+          <p>
+            I like following a feature from the first sketch to the last
+            interaction. On CampusFind, that meant thinking through how someone
+            reports a lost item, proves it’s theirs and gets it back.
+          </p>
+          <div className="links">
+            <a href={profile.linkedin}>
+              LinkedIn <Icon name="arrow-ur" />
+            </a>
+            <a href="#skills">Explore skills ↓</a>
+          </div>
+        </div>
+      </section>
+      <section id="skills">
+        <h2>Skills & tools</h2>
+        <div className="skills">
+          {skillGroups.map((g) => (
+            <div key={g.id}>
+              <Icon name={g.icon} />
+              <h3>{g.title}</h3>
+              <p>{g.chips.join('  ·  ')}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+function Process() {
+  const [step, select] = useState(0);
+  return (
+    <section id="process" className="two">
+      <div>
+        <h2>How I work</h2>
+        <div className="steps">
+          {processSteps.map((s, i) => (
+            <button
+              key={s.n}
+              aria-pressed={i === step}
+              onClick={() => select(i)}
+              aria-controls="stage"
+            >
+              <small>{s.n}</small>
+              {s.title}
+              <Icon name="right" />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div id="stage" aria-live="polite">
+        <div key={step}>
+          <Icon name={processSteps[step].icon} />
+          <h3>{processSteps[step].title}</h3>
+          <p>{processSteps[step].body}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+function Contact() {
+  const reduce = useReducedMotion();
+  return (
+    <>
+      <section className="two" id="faq">
+        <h2>FAQ</h2>
+        <div>
+          {faqEntries.map((f) => (
+            <details key={f.id}>
+              <summary>{f.question}</summary>
+              <p>{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section id="contact">
+        <small>Contact</small>
+        <h2>Let’s talk</h2>
+        <div className="actions">
+          <Magnet disabled={reduce} maxOffset={5}>
+            <a className="btn" href={mailLink}>
+              {profile.email} <Icon name="arrow-ur" />
+            </a>
+          </Magnet>
+          <a className="ghost" href={waLink(waMessages.project)}>
+            WhatsApp <Icon name="chat" />
+          </a>
+        </div>
+      </section>
+      <footer>
+        <div className="links">
+          {socialLinks.map((l) => (
+            <a key={l.label} href={l.href}>
+              <Icon name={l.icon} />
+              {l.label}
+            </a>
+          ))}
+        </div>
+        <a href="#home">Back to top ↑</a>
+      </footer>
+    </>
+  );
+}
 export default function App() {
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const e of entries)
-        if (e.isIntersecting) {
-          e.target.animate(
+    const observer = new IntersectionObserver((items) =>
+      items.forEach((item) => {
+        if (item.isIntersecting) {
+          item.target.animate(
             [
-              { opacity: 0.3, transform: 'translateY(26px)' },
+              { opacity: 0.35, transform: 'translateY(26px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 580, easing: 'cubic-bezier(.2,.7,.2,1)' },
+            { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' },
           );
-          observer.unobserve(e.target);
+          observer.unobserve(item.target);
         }
-    });
+      }),
+    );
     document
-      .querySelectorAll('section,article')
+      .querySelectorAll('article,section h2,.skills>div,.monogram')
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [reduce]);
   return (
-    <div id="home">
+    <>
       <IconSprite />
-      <a className="skip" href="#main">
-        Skip to content
+      <a className="skip" href="#projects">
+        Skip to work
       </a>
-      <Header />
-      <main id="main" className="wrap">
-        <div className="hero">
-          <div className="intro">
-            <h1>
-              Front-end
-              <br />
-              Developer.
-            </h1>
-            <p>
-              I’m Hammad Minhas. I build interfaces with React and TypeScript.
-            </p>
-            <Magnet disabled={reduce} maxOffset={6}>
-              <a className="pill bright" href="#projects">
-                View projects <Icon name="arrow-ur" />
-              </a>
-            </Magnet>
-          </div>
-          <Glass />
-        </div>
-
-        <Selected />
+      <Hero />
+      <main>
         <Work />
-        <section id="about" className="split">
-          <h2>About me</h2>
-          <div>
-            <p>
-              I’m Hammad, a software engineering student at Government College
-              University Faisalabad. I work on the details people feel when they
-              use a site, like how a menu opens on a phone or what happens when
-              a title runs to three lines.
-            </p>
-            <p>
-              Building VistechBot taught me to plan component names and CSS
-              around the next screen I’ll need to build.
-            </p>
-            {facts
-              .filter((f) => f.key !== 'Focus')
-              .map((f) => (
-                <div className="line" key={f.key}>
-                  <small>{f.key}</small>
-                  {f.value}
-                  <p>{f.sub}</p>
-                </div>
-              ))}
-          </div>
-        </section>
-        <section id="skills" className="split">
-          <h2>Skills</h2>
-          <div>
-            {skillGroups.map((g) => (
-              <div className="line" key={g.id}>
-                <h3>
-                  <Icon name={g.icon} />
-                  {g.title}
-                </h3>
-                <p>{g.chips.join(' · ')}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section id="process" className="split">
-          <h2>Process</h2>
-          <div>
-            {processSteps.map((s) => (
-              <div key={s.n} className="line">
-                <small>{s.n}</small>
-                {s.title}
-                <p>{s.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section id="faq" className="split">
-          <h2>FAQ</h2>
-          <div>
-            {faqEntries.map((f) => (
-              <details key={f.id}>
-                <summary>{f.question}</summary>
-                <p>{f.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <section id="contact">
-          <small>Contact</small>
-          <h2>
-            Let’s talk<span>.</span>
-          </h2>
-          <div className="actions">
-            <Magnet disabled={reduce} maxOffset={6}>
-              <a className="pill bright" href={mailLink}>
-                {profile.email} <Icon name="arrow-ur" />
-              </a>
-            </Magnet>
-            <a className="pill" href={waLink(waMessages.project)}>
-              Start a WhatsApp chat <Icon name="arrow-ur" />
-            </a>
-          </div>
-        </section>
-        <footer className="bar">
-          <Socials />
-          <a href="#home">Back to top ↑</a>
-        </footer>
+        <Profile />
+        <Process />
+        <Contact />
       </main>
-    </div>
+    </>
   );
 }

@@ -41,9 +41,9 @@ export const seo = {
   siteName: 'Hammad Minhas',
   locale: 'en_US',
   lang: 'en',
-  ogImage: '/brand/og-image.png',
+  ogImage: '/signal-preview.jpg',
   ogImageAlt: 'Hammad Minhas — Front-End Developer. React, TypeScript, Tailwind.',
   ogImageWidth: 1200,
-  ogImageHeight: 630,
-  themeColor: '#dce2eb',
+  ogImageHeight: 750,
+  themeColor: '#030818',
 } as const;
